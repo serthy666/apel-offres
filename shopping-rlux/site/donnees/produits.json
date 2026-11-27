@@ -11,6 +11,28 @@
   },
   "produits": [
     {
+      "id": "pmwzj36o6udyq",
+      "nom": "Khamrah Black, Dukhan et Qahwa Authentiques",
+      "rayon": "parfums",
+      "categorie": "Parfums",
+      "marque": "",
+      "details": "Parfums homme et femme à base du café, kanelle, fleur etc. Parfums doux et agréables.",
+      "options": "100ml",
+      "auteur": "",
+      "lien": "",
+      "prix": 10000,
+      "prixPromo": 0,
+      "nouveau": false,
+      "vedette": false,
+      "stock": "ok",
+      "visible": true,
+      "photos": [
+        "photos/pmwzj36o6udyq-mwzj3s7hzce9.jpg",
+        "photos/pmwzj36o6udyq-mwzj3s9orppd.jpg",
+        "photos/pmwzj36o6udyq-mwzj3sbhojfe.jpg"
+      ]
+    },
+    {
       "id": "pmwzj0b6zafjp",
       "nom": "Khamrah Mira Authentique",
       "rayon": "parfums",
