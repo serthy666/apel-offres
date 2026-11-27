@@ -11,6 +11,26 @@
   },
   "produits": [
     {
+      "id": "pmwzj7rcbv76x",
+      "nom": "Khamrah Waha Authentique",
+      "rayon": "parfums",
+      "categorie": "Parfums",
+      "marque": "",
+      "details": "Parfum mixte agréable et doux.",
+      "options": "100ml",
+      "auteur": "",
+      "lien": "",
+      "prix": 15000,
+      "prixPromo": 0,
+      "nouveau": false,
+      "vedette": false,
+      "stock": "ok",
+      "visible": true,
+      "photos": [
+        "photos/pmwzj7rcbv76x-mwzj8adfi80z.jpg"
+      ]
+    },
+    {
       "id": "pmwzj36o6udyq",
       "nom": "Khamrah Black, Dukhan et Qahwa Authentiques",
       "rayon": "parfums",
@@ -24,7 +44,7 @@
       "prixPromo": 0,
       "nouveau": false,
       "vedette": false,
-      "stock": "ok",
+      "stock": "epuise",
       "visible": true,
       "photos": [
         "photos/pmwzj36o6udyq-mwzj3s7hzce9.jpg",
