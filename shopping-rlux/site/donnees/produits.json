@@ -11,6 +11,26 @@
   },
   "produits": [
     {
+      "id": "pmwzj0b6zafjp",
+      "nom": "Khamrah Mira Authentique",
+      "rayon": "parfums",
+      "categorie": "Parfums",
+      "marque": "",
+      "details": "Parfum floral féminin circulent.",
+      "options": "100ml",
+      "auteur": "",
+      "lien": "",
+      "prix": 20000,
+      "prixPromo": 0,
+      "nouveau": false,
+      "vedette": false,
+      "stock": "ok",
+      "visible": true,
+      "photos": [
+        "photos/pmwzj0b6zafjp-mwzj0rlb7fer.jpg"
+      ]
+    },
+    {
       "id": "pmwdat8spa8v1",
       "nom": "Glow oil",
       "rayon": "soins",
