@@ -495,6 +495,47 @@ main.anim-avant .profils>*,main.anim-avant .raccourcis>*{animation:carte-monte .
   :is(html[data-theme="sombre"]:not([data-liseuse]),html[data-liseuse="nuit"]) :is(.verre,.btn-verre){background:#0A4B37}
   :is(html[data-theme="sombre"]:not([data-liseuse]),html[data-liseuse="nuit"]) .flottant{background:#073F2D}
   :is(html[data-theme="sombre"]:not([data-liseuse]),html[data-liseuse="nuit"]) .decor{background:#063D2C}}
+/* Mise en avant Chefs d'établissement + lecteur vidéo + simulateur */
+.spot-ecole{display:grid;grid-template-columns:82px 1fr;gap:14px;align-items:center;padding:16px;margin:0 0 8px;text-decoration:none;color:var(--texte);
+  box-shadow:var(--relief),0 0 0 1.5px rgba(242,183,5,.65);background:linear-gradient(135deg,rgba(242,183,5,.18),rgba(31,179,132,.10)),var(--verre)}
+.spot-ecole img{width:82px;height:auto;border-radius:8px;box-shadow:var(--ombre-couv)}
+.spot-ecole .badge{margin-bottom:6px;font-size:11px}
+.spot-ecole b{display:block;font-size:17px;line-height:1.2;margin-bottom:4px}
+.spot-ecole p{margin:0;font-size:13.5px;color:var(--texte-2);line-height:1.35}
+.spot-ecole .spot-cta{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;font-weight:800;color:var(--accent)}
+.spot-ecole .spot-cta svg{width:16px;height:16px}
+.video-bloc{padding:16px}
+.video-bloc h3{margin:0 0 4px}
+.video-bloc .muet{font-size:14px;margin:0 0 12px}
+.video-cadre{position:relative;border-radius:16px;overflow:hidden;background:#021811;box-shadow:0 14px 28px -16px rgba(0,0,0,.65);aspect-ratio:16/9}
+.video-cadre video{width:100%;height:100%;display:block;object-fit:cover;background:#021811}
+.garanties-grille{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:500px){.garanties-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.garantie-carte{padding:14px}
+.garantie-carte b{display:block;font-size:15px;margin-bottom:4px;color:var(--accent)}
+.garantie-carte p{margin:0;font-size:13.5px;color:var(--texte-2);line-height:1.4}
+.moments-liste{display:grid;gap:10px}
+.moment-item{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.moment-num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--encre);
+  background:linear-gradient(180deg,var(--jaune-clair),var(--jaune));box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.moment-item b{display:block;font-size:15px}
+.moment-item span{display:block;font-size:13.5px;color:var(--texte-2)}
+.puces-matieres{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0}
+.puces-matieres li{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--info-fond);box-shadow:inset 0 0 0 1px var(--filet);color:var(--texte)}
+.simu-ecole{padding:18px;box-shadow:var(--relief),0 0 0 1.5px rgba(242,183,5,.55)}
+.simu-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.simu-presets button{border:0;border-radius:999px;padding:8px 14px;min-height:38px;font-weight:800;font-size:13.5px;cursor:pointer;background:var(--bouton-2);color:var(--bouton-2-texte)}
+.simu-presets button[aria-pressed="true"]{background:linear-gradient(180deg,var(--jaune-clair),var(--jaune));color:var(--encre)}
+.simu-champ{display:flex;align-items:center;gap:10px;margin:10px 0}
+.simu-champ label{font-size:14px;font-weight:700;flex:1}
+.simu-champ input{width:96px;min-height:44px;border-radius:14px;border:0;padding:8px 12px;font-size:18px;font-weight:800;text-align:center;color:var(--encre);background:#fff;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.simu-res{padding:14px;border-radius:18px;background:var(--prix-fond);box-shadow:inset 0 0 0 1px var(--prix-bord);margin:12px 0}
+.simu-res strong{display:block;font-size:24px;font-weight:800;color:var(--accent);line-height:1.15}
+.simu-res .simu-detail{display:block;font-size:13.5px;color:var(--texte);margin-top:4px}
+.simu-res .simu-bonus{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--encre);background:linear-gradient(180deg,var(--jaune-clair),var(--jaune))}
+.encart-phrase{padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(11,110,79,.32),rgba(242,183,5,.14));box-shadow:inset 0 0 0 1px rgba(242,183,5,.45);font-size:16px;font-weight:700;line-height:1.4;margin:12px 0}
+.encart-phrase em{font-style:normal;color:var(--accent)}
+.fiche-specs{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--texte-2);margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -710,7 +751,35 @@ var T = {
     entrerSalon: 'Entrer dans le Salon', lireEnLigne: 'Lire en ligne', premierOffert: 'premier chapitre offert', premiersOfferts: '{n} premiers chapitres offerts',
     msgSalon: 'Je souhaite un code de lecture pour le Salon de lecture.', gerant: 'Espace gérant',
     suivre: 'Suivez APEL Éditions', surReseau: 'APEL Éditions sur {r}',
-    themeClair: 'Passer au thème clair', themeSombre: 'Passer au thème sombre', themeClairOk: 'Thème clair', themeSombreOk: 'Thème sombre'
+    themeClair: 'Passer au thème clair', themeSombre: 'Passer au thème sombre', themeClairOk: 'Thème clair', themeSombreOk: 'Thème sombre',
+    etabBadge: 'Chefs d’établissement · IA & APC/ESV',
+    etabSpotTitre: 'Équipez vos enseignants : Le scénario pédagogique de l’enseignant augmenté',
+    etabSpotDesc: 'Vidéos officielles, démonstration de cours APC, Plan B sans courant, tarifs groupés dès 8 500 FCFA et ateliers IA dans votre établissement.',
+    etabSpotCta: 'Ouvrir la présentation chefs d’établissement',
+    etabTitre: 'L’IA est déjà dans la poche de vos élèves : <em>faites-en l’alliée de vos enseignants.</em>',
+    etabIntro: 'Le guide pratique conforme à l’APC/ESV pour préparer, dispenser, prolonger et évaluer les leçons avec l’IA — par Serthy AYISSI, enseignant et ingénieur en prompts.',
+    etabPhrase: 'L’IA prépare et aide à évaluer, <em>l’enseignant vérifie et décide</em>, le téléphone reste hors de la classe.',
+    etabNote: 'Ouvrage en cours d’étude à la coordination nationale des enseignements secondaires pour intégration au programme de formation des enseignants.',
+    etabVideosTitre: 'Le livre et la méthode en vidéo',
+    etabVid1Titre: 'Présentation officielle du livre (1 min 15)',
+    etabVid1Desc: 'Pourquoi l’IA change déjà la classe au Cameroun et comment le cycle SCÉNARIO redonne la maîtrise à l’enseignant.',
+    etabVid2Titre: 'Démonstration réelle : cours de PCT 3e conforme à l’APC/ESV (2 min)',
+    etabVid2Desc: 'Fiche augmentée, détection d’une erreur de l’IA, projection en classe et bascule instantanée en Plan B lors d’une coupure de courant.',
+    etabGarantiesTitre: 'Ce que ce livre apporte à votre établissement',
+    etabMomentsTitre: 'Les 4 moments du travail de l’enseignant',
+    etabSimuTitre: 'Estimez votre commande établissement',
+    etabSimuDesc: 'Indiquez le nombre d’exemplaires souhaité pour votre équipe pédagogique : la remise et vos avantages se calculent aussitôt.',
+    etabSimuQte: 'Nombre d’exemplaires',
+    etabSimuWa: 'Recevoir mon devis pro forma sur WhatsApp',
+    etabSimuMail: 'Demander par e-mail',
+    etabAtelierTitre: 'Formation IA de votre équipe pédagogique (4 h)',
+    etabAtelierDesc: 'Masterclass pratique de 4 h directement dans votre établissement (jusqu’à 30 enseignants) : 4 modules APC/ESV, fiches de prompts par département, support PDF et attestations.',
+    etabAtelierBtn: 'Planifier une formation dans mon établissement',
+    etabPartager: 'Partager cette présentation à un chef d’établissement',
+    etabPartageTxt: 'Découvrez la présentation officielle pour chefs d’établissement du livre « Le scénario pédagogique de l’enseignant augmenté » (APEL Éditions) : ',
+    etabMsgDevis: 'Je suis chef d’établissement et souhaite un devis pro forma pour le livre « Le scénario pédagogique de l’enseignant augmenté » ({q} exemplaires, soit {t} FCFA — {b}).',
+    etabMsgFormation: 'Je suis chef d’établissement et souhaite organiser une formation IA (Masterclass 4 h) pour mon équipe pédagogique.',
+    etabVoirLivre: 'Voir la fiche complète du livre'
   },
   en: {
     realisationsD0: 'Our book and its launch poster',
@@ -820,7 +889,35 @@ var T = {
     entrerSalon: 'Enter the Lounge', lireEnLigne: 'Read online', premierOffert: 'first chapter free', premiersOfferts: 'first {n} chapters free',
     msgSalon: 'I would like a reading code for the Reading Lounge.', gerant: 'Manager area',
     suivre: 'Follow APEL Éditions', surReseau: 'APEL Éditions on {r}',
-    themeClair: 'Switch to light theme', themeSombre: 'Switch to dark theme', themeClairOk: 'Light theme', themeSombreOk: 'Dark theme'
+    themeClair: 'Switch to light theme', themeSombre: 'Switch to dark theme', themeClairOk: 'Light theme', themeSombreOk: 'Dark theme',
+    etabBadge: 'School Leaders · AI & APC/ESV',
+    etabSpotTitre: 'Equip your teachers: The Augmented Teacher’s Pedagogical Scenario',
+    etabSpotDesc: 'Official videos, APC lesson demo, offline Plan B, group rates from 8,500 FCFA & on-site AI workshops for your school.',
+    etabSpotCta: 'Open the school leaders presentation',
+    etabTitre: 'AI is already in your students’ pockets: <em>make it your teachers’ ally.</em>',
+    etabIntro: 'The practical APC/ESV guide to planning, teaching, extending and assessing lessons with AI — by Serthy AYISSI, teacher and prompt engineer.',
+    etabPhrase: 'AI prepares and helps assess, <em>the teacher verifies and decides</em>, phones stay out of the classroom.',
+    etabNote: 'Currently under review by Cameroon’s national coordination for secondary education for integration into teacher training.',
+    etabVideosTitre: 'Watch the book and classroom method',
+    etabVid1Titre: 'Official book presentation (1 min 15)',
+    etabVid1Desc: 'Why AI is already transforming classrooms in Cameroon and how the SCÉNARIO cycle keeps teachers in control.',
+    etabVid2Titre: 'Classroom demo: 3e Physics-Chemistry APC/ESV lesson (2 min)',
+    etabVid2Desc: 'AI-assisted lesson plan, catching an AI mistake, live classroom projection and seamless offline Plan B during a power outage.',
+    etabGarantiesTitre: 'What this book brings to your school',
+    etabMomentsTitre: 'The 4 moments of the teacher’s work',
+    etabSimuTitre: 'Estimate your school order',
+    etabSimuDesc: 'Choose the number of copies for your staff: volume pricing and bonuses update automatically.',
+    etabSimuQte: 'Number of copies',
+    etabSimuWa: 'Get my pro forma quote on WhatsApp',
+    etabSimuMail: 'Request by email',
+    etabAtelierTitre: 'On-site AI Training for your teaching staff (4 h)',
+    etabAtelierDesc: 'Hands-on 4-hour masterclass in your school (up to 30 teachers): 4 APC/ESV modules, prompt sheets per department, PDF guide and certificates.',
+    etabAtelierBtn: 'Schedule a workshop at my school',
+    etabPartager: 'Share this presentation with a school principal',
+    etabPartageTxt: 'Discover the official presentation for school leaders of “Le scénario pédagogique de l’enseignant augmenté” (APEL Éditions): ',
+    etabMsgDevis: 'I am a school leader and would like a pro forma quote for “Le scénario pédagogique de l’enseignant augmenté” ({q} copies, {t} FCFA — {b}).',
+    etabMsgFormation: 'I am a school leader and would like to schedule a 4-hour AI training masterclass for my teaching staff.',
+    etabVoirLivre: 'See the full book page'
   }
 };
 var PROFILS = ['auteur', 'enseignant', 'ecole', 'entreprise', 'association', 'particulier'];
@@ -828,7 +925,7 @@ var PROFILS = ['auteur', 'enseignant', 'ecole', 'entreprise', 'association', 'pa
 /* ---------- État ---------- */
 var etat = { lang: 'fr', d: { packs: [], faq: [], temoignages: [], reglages: {}, livres: [] }, pret: false, src: '', parrain: '', guide: {}, salon: null };
 var pile = [], positions = {}, dernierLien = '';
-var LIBRES = { accueil: 1, etapes: 1, publier: 1, contact: 1 };
+var LIBRES = { accueil: 1, etapes: 1, publier: 1, contact: 1, etablissements: 1 };
 
 function stock(cle, val) { try { if (val === undefined) return localStorage.getItem(cle); localStorage.setItem(cle, val); } catch (e) { return null; } }
 function t(k, v) { var s = (T[etat.lang] && T[etat.lang][k]) || T.fr[k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
@@ -1258,6 +1355,58 @@ function chargerLecture() {
   document.head.appendChild(chargementLecture);
 }
 
+function blocVideosScenario() {
+  return '<div class="pile">' +
+    '<div class="verre video-bloc"><h3 class="h3">' + esc(t('etabVid1Titre')) + '</h3><p class="muet">' + esc(t('etabVid1Desc')) + '</p>' +
+      '<div class="video-cadre"><video controls playsinline preload="metadata" poster="assets/videos/scenario-presentation.webp"><source src="assets/videos/scenario-presentation.mp4" type="video/mp4"></video></div></div>' +
+    '<div class="verre video-bloc"><h3 class="h3">' + esc(t('etabVid2Titre')) + '</h3><p class="muet">' + esc(t('etabVid2Desc')) + '</p>' +
+      '<div class="video-cadre"><video controls playsinline preload="metadata" poster="assets/videos/scenario-cours-pct-3e.webp"><source src="assets/videos/scenario-cours-pct-3e.mp4" type="video/mp4"></video></div></div>' +
+    '</div>';
+}
+function blocSpotEtablissements() {
+  return '<a class="spot-ecole verre inclinable" href="#/etablissements">' +
+    '<img src="assets/livres/scenario-pedagogique-300.webp" width="82" height="110" alt="">' +
+    '<div><span class="badge">' + esc(t('etabBadge')) + '</span><b>' + esc(t('etabSpotTitre')) + '</b><p>' + esc(t('etabSpotDesc')) + '</p>' +
+    '<span class="spot-cta">' + esc(t('etabSpotCta')) + svg('fl', 16) + '</span></div></a>';
+}
+function calculEtab(q) {
+  q = Math.max(1, Math.min(2000, parseInt(q, 10) || 1));
+  var pu = q >= 30 ? 8500 : q >= 10 ? 9000 : 10000;
+  var total = q * pu;
+  var eco = (10000 - pu) * q;
+  var en = etat.lang === 'en';
+  var bonus = q >= 30
+    ? (en ? '2-hour on-site presentation workshop by the author included + school invoice' : 'Atelier de présentation de 2 h offert par l’auteur + facture établissement')
+    : q >= 10
+      ? (en ? '1 free copy for your school library + school invoice' : '1 exemplaire offert à la bibliothèque + facture établissement')
+      : (en ? 'From 10 copies: 9,000 FCFA/copy + 1 free library copy' : 'Dès 10 exemplaires : 9 000 FCFA/ex. + 1 exemplaire offert à la bibliothèque');
+  return { q: q, pu: pu, total: total, eco: eco, bonus: bonus };
+}
+function activerSimulateurEtab() {
+  var inp = document.getElementById('simu-qte');
+  if (!inp) return;
+  var elTotal = document.getElementById('simu-total'), elDet = document.getElementById('simu-detail'), elBonus = document.getElementById('simu-bonus');
+  var btnWa = document.getElementById('simu-wa'), btnMail = document.getElementById('simu-mail');
+  var presets = document.querySelectorAll('[data-simu-qte]');
+  function maj(val) {
+    var c = calculEtab(val), en = etat.lang === 'en';
+    elTotal.textContent = montant(c.total) + ' ' + t('fcfa');
+    elDet.textContent = c.q + (en ? ' copies × ' : ' exemplaires × ') + montant(c.pu) + ' FCFA' + (c.eco ? (en ? ' (save ' : ' (économie : ') + montant(c.eco) + ' FCFA)' : '');
+    elBonus.textContent = c.bonus;
+    [].forEach.call(presets, function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-simu-qte') === c.q)); });
+    var msg = t('etabMsgDevis', { q: c.q, t: montant(c.total), b: c.bonus });
+    btnWa.href = lienWa([msg, t('msgVille')]);
+    var mail = reglage('email') || 'apeledition@gmail.com';
+    var sujet = en ? 'School pro forma quote — ' + c.q + ' copies (APEL Éditions)' : 'Demande de devis établissement — ' + c.q + ' exemplaires (APEL Éditions)';
+    btnMail.href = 'mailto:' + mail + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(t('msgBonjour') + '\n\n' + msg + '\n\nÉtablissement : \nVille : \nTéléphone / WhatsApp : ');
+  }
+  inp.addEventListener('input', function () { maj(inp.value); });
+  [].forEach.call(presets, function (b) {
+    b.addEventListener('click', function () { inp.value = b.getAttribute('data-simu-qte'); maj(inp.value); });
+  });
+  maj(inp.value);
+}
+
 function squelette() { return '<div aria-busy="true"><div class="squelette petit"></div><div class="squelette"></div><div class="squelette"></div></div>'; }
 var VUES = {
   lire: function (arg, args) {
@@ -1274,6 +1423,7 @@ var VUES = {
       '<span class="sr">APEL Éditions</span><p class="surtitre">' + esc(t('herosEtiquette')) + '</p><h1>' + t('herosTitre') + '</h1><p class="chapeau">' + esc(t('herosTexte')) + '</p>' +
       '<div class="boutons"><a class="btn btn-primaire" href="#/guide">' + svg('boussole') + esc(t('trouverPack')) + '</a>' +
       aWa([t('msgGeneral')], t('ecrireWa'), 'btn-verre') + '</div></section>' +
+      blocSpotEtablissements() +
       // Quatre univers, quatre couleurs, quatre objets : on les reconnaît sans lire.
       titreSection(t('univers'), t('universD')) + '<div class="raccourcis">' +
       tuile('#/offres', 'fusee', 'u_services', 't-vert large') +
@@ -1297,6 +1447,7 @@ var VUES = {
     var packs = packsDe(id);
     var autres = PROFILS.filter(function (p) { return p !== id; });
     return retour() + titrePage(t('p_' + id), t('offresPour')) +
+      (id === 'ecole' ? '<div style="margin-bottom:14px">' + blocSpotEtablissements() + '</div>' : '') +
       (packs.length ? '<div class="pile">' + packs.map(function (x) { return cartePack(x, 2); }).join('') + '</div>' :
         '<div class="verre panneau"><p>' + esc(t('aucunPack')) + '</p>' + aWa([t('msgProfil') + t('p_' + id), t('msgProjet')], t('ecrireWa'), 'btn-primaire btn-plein') + '</div>') +
       (id === 'auteur' ? '<ul class="liens verre" style="margin-top:14px">' + lienRapide('#/publier', 'livre', t('publier'), t('publierD'), '', 'plume') + '</ul>' : '') +
@@ -1421,6 +1572,8 @@ var VUES = {
         (resume ? '<h2 class="h3" style="margin-bottom:8px">' + esc(t('resume')) + '</h2><p style="margin:0"' + langFr(l, 'resume') + '>' + esc(resume).replace(/\n/g, '<br>') + '</p>' : '') +
         (details ? '<p class="muet" style="margin:' + (resume ? '10px' : '0') + ' 0 0;font-size:14px"' + langFr(l, 'details') + '>' + esc(details) + '</p>' : '') + '</div>' : '') +
       (note ? '<p class="info">' + svg('info') + '<span' + langFr(l, 'note') + '>' + esc(note) + '</span></p>' : '') +
+      (l.id === 'scenario-pedagogique' ? '<h2 style="margin-top:18px">' + esc(t('etabVideosTitre')) + '</h2>' + blocVideosScenario() +
+        '<a class="btn btn-primaire btn-plein" href="#/etablissements">' + esc(t('etabSpotCta')) + svg('fl', 18) + '</a>' : '') +
       boutonLire(l.id) +
       aWa(lignesLivre(l), t(l.vente ? 'commanderWa' : 'livreInteresse'), 'btn-primaire btn-plein') +
       (num ? '<a class="btn btn-verre btn-plein" href="' + esc(num) + '" target="_blank" rel="noopener">' + svg('web') + esc(t(l.prix_num ? 'obtenirNum' : 'versionNum')) + '</a>' : '') +
@@ -1446,6 +1599,93 @@ var VUES = {
     var infos = '<div class="ligne"><span>' + esc(t('ville')) + '</span><span>' + esc(reglage('ville') || 'Yaoundé, Cameroun') + '</span></div>' +
       (reglage('horaires') ? '<div class="ligne"><span>' + esc(t('horaires')) + '</span><span>' + esc(reglage('horaires')) + '</span></div>' : '');
     return retour() + titrePage(t('contactTitre')) + '<ul class="liens verre">' + lignes.join('') + '</ul><div class="verre panneau" style="margin-top:12px">' + infos + '</div>';
+  },
+  etablissements: function () {
+    var en = etat.lang === 'en';
+    var garanties = en ? [
+      ['A shared school method', 'Same steps and templates across departments, aligned with Cameroon’s APC/ESV syllabus.'],
+      ['Zero smartphones in class', 'Neither students nor teachers use phones in class. Only the teacher projects from a laptop or tablet.'],
+      ['Offline Plan B included', 'Every lesson includes an offline Plan B: same lesson and board summary on blackboard & handouts.'],
+      ['Student data protected', 'No student names, photos or grades in online AI tools — aligned with Law No. 2024/017 protecting minors.'],
+      ['Fairness for every student', 'Every homework assignment comes in 3 modes: online AI, offline AI, or no AI. Same goal, same grading rubric.'],
+      ['Leadership stays in control', 'You countersign the teacher AI charter and approve tools. Only official school WhatsApp groups are used.']
+    ] : [
+      ['Une méthode commune', 'Les mêmes étapes et modèles pour tous, appuyés sur l’APC/ESV et les programmes officiels du MINESEC.'],
+      ['Aucun smartphone en classe', 'Ni pour les élèves, ni pour les enseignants. Seul l’enseignant projette, depuis un ordinateur ou une tablette.'],
+      ['Un Plan B sans courant', 'Chaque leçon a son Plan B : la même leçon et la même trace écrite, au tableau noir et sur polycopié.'],
+      ['Données des élèves protégées', 'Aucun nom, aucune photo, aucune note d’élève dans une IA en ligne : conforme à la loi n° 2024/017.'],
+      ['Équité entre les élèves', 'Chaque devoir a 3 versions : IA en ligne, IA hors ligne ou sans IA. Même objectif, même barème.'],
+      ['Un cadre posé par la direction', 'Vous contresignez la charte de l’enseignant et validez les outils. Seuls les groupes WhatsApp officiels sont utilisés.']
+    ];
+    var moments = en ? [
+      ['1', 'Plan', 'AI helps prepare the APC lesson plan, visuals, exercises and Plan B; the teacher verifies everything.'],
+      ['2', 'Teach in class', 'One screen only (the teacher’s); students work on notebooks and slates.'],
+      ['3', 'Extend at home', 'Students revise and do homework on the family device, with online AI, offline AI, or no AI.'],
+      ['4', 'Assess fairly', 'AI helps build the exam and rubric; students write on paper and the teacher grades.']
+    ] : [
+      ['1', 'Préparer', 'L’IA aide à préparer la fiche APC, les supports, les exercices et le Plan B ; l’enseignant vérifie tout.'],
+      ['2', 'Dispenser en classe', 'Un seul écran, celui de l’enseignant ; les élèves travaillent sur le cahier et l’ardoise.'],
+      ['3', 'Prolonger à la maison', 'L’élève révise et fait ses devoirs sur l’appareil de la famille, avec ou sans IA.'],
+      ['4', 'Évaluer sur papier', 'L’IA aide à préparer l’épreuve et la grille ; l’élève compose sur papier et la note reste à l’enseignant.']
+    ];
+    var matieres = en
+      ? ['French', 'Mathematics', 'Biology (SVTEEHB)', 'Physics & Chemistry (PCT)', 'History', 'English', 'Philosophy', 'Technical Education']
+      : ['Français', 'Mathématiques', 'SVTEEHB', 'PCT et Chimie', 'Histoire', 'Anglais', 'Philosophie', 'Enseignement technique'];
+    var tem = (etat.d.temoignages || []).map(function (x) {
+      return '<figure class="verre panneau temoin" style="margin:0"><blockquote>« ' + esc(champ(x, 'texte')) + ' »</blockquote><figcaption><cite>' + esc(x.nom || '') + '</cite>' + (champ(x, 'qualite') ? '<span class="muet"> · ' + esc(champ(x, 'qualite')) + '</span>' : '') + '</figcaption></figure>';
+    }).join('');
+    return retour() + '<article class="pile">' +
+      '<section class="heros verre">' +
+        '<span class="etiquette">' + esc(t('etabBadge')) + '</span>' +
+        '<div class="scene" style="margin-top:14px"><div class="livre3d" role="img" tabindex="0" aria-label="Le scénario pédagogique de l’enseignant augmenté" style="width:154px;height:206px">' +
+          '<span class="dos"></span><span class="tranche"></span><span class="pages"></span>' +
+          '<img src="assets/livres/scenario-pedagogique-600.webp" width="300" height="401" alt="Couverture : Le scénario pédagogique de l’enseignant augmenté" fetchpriority="high">' +
+        '</div></div><div class="ombre-livre" style="width:172px"></div>' +
+        '<h1 style="margin-top:12px">' + t('etabTitre') + '</h1>' +
+        '<p>' + esc(t('etabIntro')) + '</p>' +
+        '<div class="encart-phrase">' + t('etabPhrase') + '</div>' +
+        '<div class="fiche-specs"><span><b>ISBN</b> 978-9956-23-323-6</span><span><b>Format</b> 21 × 27 cm · 160 p. couleur</span><span><b>Outils</b> 43+ prompts · 9 scénarios · 17 modèles</span></div>' +
+        '<div class="boutons" style="margin-top:16px">' +
+          '<button type="button" class="btn btn-primaire btn-plein" data-aller="simu-ecole-bloc">' + esc(t('etabSimuTitre')) + '</button>' +
+          aWa([t('etabMsgFormation'), t('msgVille')], t('etabAtelierBtn'), 'btn-verre btn-plein') +
+        '</div>' +
+      '</section>' +
+      '<p class="info">' + svg('info') + '<span>' + esc(t('etabNote')) + '</span></p>' +
+      '<h2>' + esc(t('etabVideosTitre')) + '</h2>' + blocVideosScenario() +
+      '<h2>' + esc(t('etabGarantiesTitre')) + '</h2>' +
+      '<div class="garanties-grille">' + garanties.map(function (g) { return '<div class="verre garantie-carte"><b>' + esc(g[0]) + '</b><p>' + esc(g[1]) + '</p></div>'; }).join('') + '</div>' +
+      '<h2>' + esc(t('etabMomentsTitre')) + '</h2>' +
+      '<div class="verre panneau"><div class="moments-liste">' + moments.map(function (m) { return '<div class="moment-item"><span class="moment-num">' + m[0] + '</span><div><b>' + esc(m[1]) + '</b><span>' + esc(m[2]) + '</span></div></div>'; }).join('') + '</div>' +
+        '<ul class="puces-matieres">' + matieres.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' +
+      '<section class="verre simu-ecole" id="simu-ecole-bloc">' +
+        '<span class="badge">' + esc(en ? 'Group rates · Pro forma invoice' : 'Tarifs établissement · Facture pro forma') + '</span>' +
+        '<h2 class="h3" style="margin:0 0 6px">' + esc(t('etabSimuTitre')) + '</h2>' +
+        '<p class="muet" style="font-size:14.5px">' + esc(t('etabSimuDesc')) + '</p>' +
+        '<div class="simu-presets" role="group" aria-label="Paliers">' +
+          '<button type="button" data-simu-qte="10" aria-pressed="false">10 ex.</button>' +
+          '<button type="button" data-simu-qte="20" aria-pressed="false">20 ex.</button>' +
+          '<button type="button" data-simu-qte="30" aria-pressed="true">30 ex. ★</button>' +
+          '<button type="button" data-simu-qte="50" aria-pressed="false">50 ex.</button>' +
+        '</div>' +
+        '<div class="simu-champ"><label for="simu-qte">' + esc(t('etabSimuQte')) + '</label><input id="simu-qte" type="number" inputmode="numeric" min="1" max="2000" value="30"></div>' +
+        '<div class="simu-res"><strong id="simu-total">255 000 FCFA</strong><span class="simu-detail" id="simu-detail"></span><span class="simu-bonus" id="simu-bonus"></span></div>' +
+        '<div class="pile">' +
+          '<a class="btn btn-primaire btn-plein" id="simu-wa" href="#" target="_blank" rel="noopener">' + svg('wa') + '<span>' + esc(t('etabSimuWa')) + '</span></a>' +
+          '<a class="btn btn-verre btn-plein" id="simu-mail" href="#">' + svg('mail') + '<span>' + esc(t('etabSimuMail')) + '</span></a>' +
+        '</div>' +
+      '</section>' +
+      '<section class="pack verre vedette">' +
+        '<span class="badge">' + esc(en ? 'On-site training' : 'Formation dans votre établissement') + '</span>' +
+        '<h2 class="h3">' + esc(t('etabAtelierTitre')) + '</h2>' +
+        '<p class="accroche">' + esc(t('etabAtelierDesc')) + '</p>' +
+        '<p class="prix"><small>' + esc(t('aPartirDe')) + '</small><strong>150 000 FCFA</strong><span class="unite">' + esc(en ? 'per school (up to 30 teachers)' : 'par établissement (jusqu’à 30 enseignants)') + '</span></p>' +
+        aWa([t('etabMsgFormation'), t('msgVille')], t('etabAtelierBtn'), 'btn-primaire btn-plein') +
+      '</section>' +
+      (tem ? '<h2>' + esc(t('temoignages')) + '</h2>' + tem : '') +
+      '<div class="pile">' +
+        '<button type="button" class="btn btn-verre btn-plein" data-partage="etablissements">' + svg('partage') + esc(t('etabPartager')) + '</button>' +
+        '<a class="btn btn-verre btn-plein" href="#/livre/scenario-pedagogique">' + svg('livre') + esc(t('etabVoirLivre')) + '</a>' +
+      '</div></article>';
   }
 };
 
@@ -1455,6 +1695,7 @@ function route() {
   return { nom: Object.prototype.hasOwnProperty.call(VUES, h[0]) ? h[0] : 'accueil', arg: h[1] || '', args: h.slice(1).map(decoder) };
 }
 function messageBarre(r) {
+  if (r.nom === 'etablissements') return [t('etabMsgFormation'), t('msgVille')];
   if (r.nom === 'pack') { var pk = packParId(decoder(r.arg)); if (pk) return lignesPack(pk); }
   if (r.nom === 'livre') { var lv = livreParId(decoder(r.arg)); if (lv) return lignesLivre(lv); }
   if (r.nom === 'profil' && PROFILS.indexOf(r.arg) !== -1) return [t('msgProfil') + t('p_' + r.arg), t('msgProjet')];
@@ -1462,7 +1703,7 @@ function messageBarre(r) {
   return [t('msgGeneral')];
 }
 // Onglet de la barre du bas qui correspond à la page
-var ONGLETS = { accueil: 'accueil', offres: 'offres', profil: 'offres', pack: 'offres', guide: 'offres', etapes: 'offres', bibliotheque: 'bibliotheque', livre: 'bibliotheque', realisations: 'bibliotheque', lire: 'lire', liseuse: 'lire' };
+var ONGLETS = { accueil: 'accueil', offres: 'offres', profil: 'offres', pack: 'offres', guide: 'offres', etapes: 'offres', etablissements: 'offres', bibliotheque: 'bibliotheque', livre: 'bibliotheque', realisations: 'bibliotheque', lire: 'lire', liseuse: 'lire' };
 var sensTransition = 'avant';
 function placerBulle() {
   var b = document.querySelector('.bulle'), a = document.querySelector('.onglet[aria-current="page"]');
@@ -1504,6 +1745,7 @@ function afficher(silencieux, y) {
   majBoutonTheme();
   majOnglets(r);
   if (r.nom === 'accueil') activerMedaillon();
+  if (r.nom === 'etablissements') activerSimulateurEtab();
   var b = reglage('bandeau'), bd = document.getElementById('bandeau');
   bd.hidden = !b; bd.textContent = b || '';
   var h1 = main.querySelector('h1');
@@ -1600,6 +1842,11 @@ function message(txt) {
   document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2200);
 }
 function partager(cible) {
+  if (cible === 'etablissements') {
+    var baseE = /^https?:/.test(location.protocol) ? location.origin + '/' : CONFIG.adresse;
+    var urlE = baseE + 'etablissements' + (etat.lang === 'en' ? '?lang=en' : '');
+    return partagerAdresse(urlE, t('etabPartageTxt'));
+  }
   if (cible && cible.indexOf('lire:') === 0) {
     var morceaux = cible.slice(5).split('/'), ls = livreSalon(morceaux[0]);
     var adresse = (/^https?:/.test(location.protocol) ? location.origin + location.pathname : CONFIG.adresse) + '?src=partage' + (etat.lang === 'en' ? '&lang=en' : '') + '#/lire/' + morceaux.map(encodeURIComponent).join('/');
@@ -1755,8 +2002,9 @@ function demarrer() {
   etat.lang = langue(params.get('lang')) || langue(stock('apel-langue')) || ((navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr');
   var codeLien = String(params.get('code') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 30);
   if (codeLien) { try { sessionStorage.setItem('apel-code', codeLien); } catch (e) {} etat.codeLien = codeLien; if (!location.hash) { try { history.replaceState(null, '', location.pathname + location.search + '#/lire'); } catch (e) {} } }
-  var pk = params.get('pack'), lp = params.get('livre');
-  if ((pk || lp) && !location.hash) { try { history.replaceState(null, '', location.pathname + location.search + (pk ? '#/pack/' + encodeURIComponent(pk) : '#/livre/' + encodeURIComponent(lp))); } catch (e) {} }
+  var pk = params.get('pack'), lp = params.get('livre'), vueP = params.get('vue');
+  if (vueP === 'etablissements' && !location.hash) { try { history.replaceState(null, '', location.pathname + location.search + '#/etablissements'); } catch (e) {} }
+  else if ((pk || lp) && !location.hash) { try { history.replaceState(null, '', location.pathname + location.search + (pk ? '#/pack/' + encodeURIComponent(pk) : '#/livre/' + encodeURIComponent(lp))); } catch (e) {} }
   pile = [location.hash || '#/'];
 
   document.addEventListener('click', function (e) {
@@ -1780,9 +2028,11 @@ function demarrer() {
     }
     if (e.target.closest('[data-installer]')) { installer(); return; }
     if (e.target.closest('#bouton-theme')) { changerTheme(themeActuel() === 'sombre' ? 'clair' : 'sombre'); return; }
+    var aller = e.target.closest('[data-aller]');
+    if (aller) { var cibleEl = document.getElementById(aller.getAttribute('data-aller')); if (cibleEl) cibleEl.scrollIntoView({ behavior: CALME ? 'auto' : 'smooth', block: 'start' }); return; }
     var s = e.target.closest('[data-partage]');
     if (s) { partager(s.getAttribute('data-partage')); return; }
-    if (e.target.closest('#barre-partage')) { var rr = route(); partager(rr.nom === 'pack' ? 'pack:' + decoder(rr.arg) : rr.nom === 'livre' ? 'livre:' + decoder(rr.arg) : rr.nom === 'lire' && rr.args[0] ? 'lire:' + rr.args.join('/') : ''); }
+    if (e.target.closest('#barre-partage')) { var rr = route(); partager(rr.nom === 'etablissements' ? 'etablissements' : rr.nom === 'pack' ? 'pack:' + decoder(rr.arg) : rr.nom === 'livre' ? 'livre:' + decoder(rr.arg) : rr.nom === 'lire' && rr.args[0] ? 'lire:' + rr.args.join('/') : ''); }
   });
   window.addEventListener('hashchange', function () {
     var depart = pile[pile.length - 1];

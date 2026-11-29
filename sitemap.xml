@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://apel-offres.pages.dev/</loc></url>
+  <url><loc>https://apel-offres.pages.dev/etablissements</loc></url>
   <url><loc>https://apel-offres.pages.dev/o/auteur-publication</loc></url>
   <url><loc>https://apel-offres.pages.dev/o/auteur-premier-livre</loc></url>
   <url><loc>https://apel-offres.pages.dev/o/auteur-correction</loc></url>
