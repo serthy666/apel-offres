@@ -54,7 +54,16 @@ var TX = {
     horsLigneDispo: 'Gardé pour la lecture sans réseau',
     // Déblocage
     feuilleTitre: 'Débloquer la lecture', feuilleIntro: 'Choisissez votre formule, demandez votre code sur WhatsApp, puis entrez-le ci-dessous. Un code donne accès à tous les livres du Salon.',
-    f_jour: '24 heures', f_semaine: '1 semaine', f_mois: '1 mois', tarifWa: 'tarif sur WhatsApp', demander: 'Demander',
+    feuilleIntroMomo: 'Choisissez votre formule et payez par MTN MoMo ou Orange Money : la lecture se débloque automatiquement, pour tous les livres du Salon.',
+    f_jour: '24 heures', f_semaine: '1 semaine', f_mois: '1 mois', tarifWa: 'tarif sur WhatsApp', demander: 'Demander', choisir: 'Choisir',
+    telLabel: 'Numéro MTN MoMo ou Orange Money', telPlaceholder: '6XX XX XX XX', telInvalide: 'Entrez un numéro camerounais à 9 chiffres commençant par 6.',
+    payerMomo: 'Payer {p} par Mobile Money', payerMomoSimple: 'Payer par Mobile Money', envoiMomo: 'Envoi de la demande…',
+    attenteMomo: 'Demande envoyée au {t}. Validez le paiement sur votre téléphone (MTN MoMo ou Orange Money)…',
+    attenteUssd: 'Si rien ne s’affiche, composez {u}.',
+    attenteLongue: 'Toujours en attente. Si vous avez validé, appuyez sur « Vérifier maintenant ».',
+    verifierMaintenant: 'Vérifier maintenant', annuler: 'Annuler',
+    ouWhatsApp: 'Ou commander un code sur WhatsApp', dejaCode: 'J’ai déjà un code de lecture',
+    bienvenueCode: 'Paiement confirmé ! Lecture débloquée {j}. Votre code : {c}',
     msgFormule: 'Je souhaite un code de lecture du Salon : formule {f}{p}. Je paie par Orange Money ou MTN MoMo.',
     votreCode: 'Votre code de lecture', activer: 'Activer mon code', activation: 'Vérification…', bienvenue: 'Bienvenue au Salon ! Lecture débloquée {j}.',
     codeVide: 'Entrez le code reçu sur WhatsApp.', horsLigne: 'Pas de connexion internet. Vérifiez le réseau puis réessayez.',
@@ -114,7 +123,16 @@ var TX = {
     enCours: 'Currently reading', aucuneLecture: 'Start a book in the Lounge: it will appear here.', allerSalon: 'Go to the Lounge',
     horsLigneDispo: 'Saved for offline reading',
     feuilleTitre: 'Unlock reading', feuilleIntro: 'Choose your plan, ask for your code on WhatsApp, then enter it below. One code opens every book in the Lounge.',
-    f_jour: '24 hours', f_semaine: '1 week', f_mois: '1 month', tarifWa: 'price on WhatsApp', demander: 'Ask',
+    feuilleIntroMomo: 'Choose your plan and pay with MTN MoMo or Orange Money: reading unlocks automatically for every book in the Lounge.',
+    f_jour: '24 hours', f_semaine: '1 week', f_mois: '1 month', tarifWa: 'price on WhatsApp', demander: 'Ask', choisir: 'Select',
+    telLabel: 'MTN MoMo or Orange Money number', telPlaceholder: '6XX XX XX XX', telInvalide: 'Enter a 9-digit Cameroon number starting with 6.',
+    payerMomo: 'Pay {p} with Mobile Money', payerMomoSimple: 'Pay with Mobile Money', envoiMomo: 'Sending request…',
+    attenteMomo: 'Request sent to {t}. Confirm the payment on your phone (MTN MoMo or Orange Money)…',
+    attenteUssd: 'If no prompt appears, dial {u}.',
+    attenteLongue: 'Still waiting. If you already approved, tap “Check now”.',
+    verifierMaintenant: 'Check now', annuler: 'Cancel',
+    ouWhatsApp: 'Or ask for a code on WhatsApp', dejaCode: 'I already have a reading code',
+    bienvenueCode: 'Payment confirmed! Reading unlocked {j}. Your code: {c}',
     msgFormule: 'I would like a Reading Lounge code: {f} plan{p}. I will pay by Orange Money or MTN MoMo.',
     votreCode: 'Your reading code', activer: 'Activate my code', activation: 'Checking…', bienvenue: 'Welcome to the Lounge! Reading unlocked {j}.',
     codeVide: 'Enter the code you received on WhatsApp.', horsLigne: 'No internet connection. Check your network and try again.',
@@ -654,41 +672,157 @@ function feuille(html, auFermer, classe) {
   voile.fermer = fermer; feuilleOuverte = voile;
   return voile;
 }
+function prixAffichable(p) {
+  if (!p) return '';
+  return /fcfa|xaf/i.test(p) ? p : p + ' FCFA';
+}
 function feuilleDeblocage(code) {
   if (document.querySelector('.voile:not(.sortie)')) return;
   var tarifs = (etat.salon && etat.salon.tarifs) || {};
+  var momo = !!(etat.salon && etat.salon.paiement);
+  var choix = 'jour';
+  if (momo && !tarifs.jour) choix = tarifs.semaine ? 'semaine' : 'mois';
+  var minuteurMomo = null;
+
   var formules = ['jour', 'semaine', 'mois'].map(function (f) {
-    var p = tarifs[f];
-    var msg = tx('msgFormule', { f: tx('f_' + f), p: p ? ' (' + p + ')' : '' });
-    return '<a class="sl-formule verre" target="_blank" rel="noopener" href="' + esc(O.lienWa([msg])) + '"><b>' + esc(tx('f_' + f)) + '</b><span>' + esc(p || tx('tarifWa')) + '</span><em>' + svg('wa') + esc(tx('demander')) + '</em></a>';
+    var p = tarifs[f], pa = prixAffichable(p);
+    var msg = tx('msgFormule', { f: tx('f_' + f), p: pa ? ' (' + pa + ')' : '' });
+    if (momo) {
+      return '<button type="button" class="sl-formule verre" data-pay-formule="' + f + '" aria-pressed="' + (f === choix ? 'true' : 'false') + '"><b>' + esc(tx('f_' + f)) + '</b><span>' + esc(pa || tx('tarifWa')) + '</span><em>' + esc(tx('choisir')) + '</em></button>';
+    }
+    return '<a class="sl-formule verre" target="_blank" rel="noopener" href="' + esc(O.lienWa([msg])) + '"><b>' + esc(tx('f_' + f)) + '</b><span>' + esc(pa || tx('tarifWa')) + '</span><em>' + svg('wa') + esc(tx('demander')) + '</em></a>';
   }).join('');
-  var v = feuille('<h2 id="titre-deblocage">' + esc(tx('feuilleTitre')) + '</h2><p class="muet" style="font-size:15px">' + esc(tx('feuilleIntro')) + '</p>' +
+
+  var blocCode = '<form class="sl-code" novalidate><label for="sl-code">' + esc(tx('votreCode')) + '</label><input id="sl-code" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="30" value="' + esc(code || '') + '">' +
+    '<p class="sl-erreur" role="alert" hidden></p><button class="btn ' + (momo ? 'btn-verre' : 'btn-primaire') + ' btn-plein" type="submit">' + esc(tx('activer')) + '</button></form>';
+
+  var blocMomo = '';
+  if (momo) {
+    var telMem = O.stock('apel-tel') || '';
+    var pInit = prixAffichable(tarifs[choix]);
+    var msgWaInit = tx('msgFormule', { f: tx('f_' + choix), p: pInit ? ' (' + pInit + ')' : '' });
+    blocMomo = '<form class="sl-momo" novalidate>' +
+      '<label for="sl-tel">' + esc(tx('telLabel')) + '</label>' +
+      '<input id="sl-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + esc(tx('telPlaceholder')) + '" maxlength="20" value="' + esc(telMem) + '">' +
+      '<p class="sl-erreur sl-momo-err" role="alert" hidden></p>' +
+      '<button class="btn btn-primaire btn-plein" type="submit" id="sl-payer">' + esc(pInit ? tx('payerMomo', { p: pInit }) : tx('payerMomoSimple')) + '</button>' +
+      '</form>' +
+      '<div class="sl-momo-attente" hidden>' +
+        '<p class="sl-momo-msg"></p>' +
+        '<p class="muet sl-momo-ussd" style="font-size:13.5px" hidden></p>' +
+        '<div class="sl-actions" style="margin:10px 0 0"><button type="button" class="btn btn-primaire" id="sl-verif-momo">' + esc(tx('verifierMaintenant')) + '</button><button type="button" class="btn btn-verre" id="sl-annuler-momo">' + esc(tx('annuler')) + '</button></div>' +
+      '</div>' +
+      '<a class="sl-ou-wa" id="sl-wa-alt" target="_blank" rel="noopener" href="' + esc(O.lienWa([msgWaInit])) + '">' + svg('wa') + '<span>' + esc(tx('ouWhatsApp')) + '</span></a>' +
+      '<details class="sl-deja-code"' + (code != null ? ' open' : '') + '><summary>' + esc(tx('dejaCode')) + '</summary>' + blocCode + '</details>';
+  }
+
+  var v = feuille('<h2 id="titre-deblocage">' + esc(tx('feuilleTitre')) + '</h2><p class="muet" style="font-size:15px">' + esc(tx(momo ? 'feuilleIntroMomo' : 'feuilleIntro')) + '</p>' +
     '<div class="sl-formules">' + formules + '</div>' +
-    '<form class="sl-code" novalidate><label for="sl-code">' + esc(tx('votreCode')) + '</label><input id="sl-code" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="30" value="' + esc(code || '') + '">' +
-    '<p class="sl-erreur" role="alert" hidden></p><button class="btn btn-primaire btn-plein" type="submit">' + esc(tx('activer')) + '</button></form>' +
-    '<button type="button" class="btn btn-verre btn-plein" data-fermer style="margin-top:10px">' + esc(tx('fermer')) + '</button>');
+    (momo ? blocMomo : blocCode) +
+    '<button type="button" class="btn btn-verre btn-plein" data-fermer style="margin-top:10px">' + esc(tx('fermer')) + '</button>',
+    function () { if (minuteurMomo) { clearTimeout(minuteurMomo); minuteurMomo = null; } });
   v.querySelector('.feuille').setAttribute('aria-labelledby', 'titre-deblocage');
-  var form = v.querySelector('form'), champ = v.querySelector('#sl-code'), err = v.querySelector('.sl-erreur'), bouton = form.querySelector('button');
+
+  function activerPass(d, avecCode) {
+    ecrireJ('apel-pass', { jeton: d.jeton, fin: d.fin, formule: d.formule || '', type: d.type });
+    chapitres = {}; // les chapitres verrouillés se rechargent
+    v.fermer();
+    var jusqua = tx('jusqua', { d: dateLisible(d.fin) });
+    O.message(avecCode && d.code ? tx('bienvenueCode', { j: jusqua, c: d.code }) : tx('bienvenue', { j: jusqua }));
+    feuxDArtifice('📚'); vibrer([15, 60, 15]);
+    O.afficher(true);
+  }
+  function secouer() {
+    var f = v.querySelector('.feuille'); f.classList.remove('secoue'); void f.offsetWidth; f.classList.add('secoue'); vibrer(30);
+  }
+
+  if (momo) {
+    var fMomo = v.querySelector('.sl-momo'), telEl = v.querySelector('#sl-tel'), errMomo = v.querySelector('.sl-momo-err'), btnPayer = v.querySelector('#sl-payer');
+    var attente = v.querySelector('.sl-momo-attente'), msgAtt = v.querySelector('.sl-momo-msg'), ussdAtt = v.querySelector('.sl-momo-ussd');
+    var btnVerif = v.querySelector('#sl-verif-momo'), btnAnnuler = v.querySelector('#sl-annuler-momo'), lienWaAlt = v.querySelector('#sl-wa-alt');
+    var refCourante = '', essais = 0, enVerif = false;
+
+    function majChoix(f) {
+      choix = f;
+      [].forEach.call(v.querySelectorAll('[data-pay-formule]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pay-formule') === f)); });
+      var pa = prixAffichable(tarifs[f]);
+      btnPayer.textContent = pa ? tx('payerMomo', { p: pa }) : tx('payerMomoSimple');
+      var msg = tx('msgFormule', { f: tx('f_' + f), p: pa ? ' (' + pa + ')' : '' });
+      lienWaAlt.href = O.lienWa([msg]);
+    }
+    [].forEach.call(v.querySelectorAll('[data-pay-formule]'), function (b) {
+      b.addEventListener('click', function () { majChoix(b.getAttribute('data-pay-formule')); });
+    });
+
+    function arreterAttente(messageErreur) {
+      if (minuteurMomo) { clearTimeout(minuteurMomo); minuteurMomo = null; }
+      refCourante = ''; enVerif = false;
+      attente.hidden = true; fMomo.hidden = false;
+      btnPayer.disabled = false; majChoix(choix);
+      if (messageErreur) { errMomo.hidden = false; errMomo.textContent = messageErreur; secouer(); }
+    }
+    function verifier(manuel) {
+      if (!refCourante || enVerif) return;
+      enVerif = true; btnVerif.disabled = true;
+      appel('', { action: 'verifier_paiement', ref: refCourante, appareil: appareil() }).then(function (d) {
+        enVerif = false; btnVerif.disabled = false;
+        if (!refCourante) return;
+        if (d.statut === 'SUCCESSFUL' && d.jeton) {
+          if (minuteurMomo) { clearTimeout(minuteurMomo); minuteurMomo = null; }
+          refCourante = '';
+          activerPass(d, true);
+          return;
+        }
+        if (d.statut === 'FAILED') { arreterAttente(d.erreur || tx('erreur')); return; }
+        essais++;
+        if (essais < 45) { minuteurMomo = setTimeout(function () { verifier(false); }, 3000); }
+        else { msgAtt.textContent = tx('attenteLongue'); if (manuel) secouer(); }
+      }, function () {
+        enVerif = false; btnVerif.disabled = false;
+        if (refCourante && essais < 45) { essais++; minuteurMomo = setTimeout(function () { verifier(false); }, 4000); }
+      });
+    }
+
+    btnVerif.addEventListener('click', function () { essais = Math.min(essais, 30); verifier(true); });
+    btnAnnuler.addEventListener('click', function () { arreterAttente(); });
+
+    fMomo.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var brut = telEl.value.trim(), chiffres = brut.replace(/[^\d]/g, '');
+      if (chiffres.indexOf('00237') === 0) chiffres = chiffres.slice(2);
+      if (chiffres.length === 9 && chiffres.charAt(0) === '6') chiffres = '237' + chiffres;
+      if (!/^2376\d{8}$/.test(chiffres)) { errMomo.hidden = false; errMomo.textContent = tx('telInvalide'); telEl.focus(); secouer(); return; }
+      O.stock('apel-tel', brut);
+      errMomo.hidden = true; btnPayer.disabled = true; btnPayer.textContent = tx('envoiMomo');
+      appel('', { action: 'payer', formule: choix, telephone: chiffres, appareil: appareil() }).then(function (d) {
+        refCourante = d.ref; essais = 0;
+        fMomo.hidden = true; attente.hidden = false;
+        msgAtt.textContent = tx('attenteMomo', { t: brut });
+        if (d.ussd) { ussdAtt.hidden = false; ussdAtt.textContent = tx('attenteUssd', { u: d.ussd }); } else ussdAtt.hidden = true;
+        minuteurMomo = setTimeout(function () { verifier(false); }, 3000);
+      }, function (err) {
+        btnPayer.disabled = false; majChoix(choix);
+        errMomo.hidden = false; errMomo.textContent = err.message; secouer();
+      });
+    });
+  }
+
+  var form = v.querySelector('form.sl-code'), champ = v.querySelector('#sl-code'), err = form.querySelector('.sl-erreur'), bouton = form.querySelector('button');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var c = champ.value.trim();
     if (!c) { err.hidden = false; err.textContent = tx('codeVide'); champ.focus(); return; }
     bouton.disabled = true; bouton.textContent = tx('activation'); err.hidden = true;
     appel('', { action: 'activer', code: c, appareil: appareil() }).then(function (d) {
-      ecrireJ('apel-pass', { jeton: d.jeton, fin: d.fin, formule: d.formule || '', type: d.type });
-      chapitres = {}; // les chapitres verrouillés se rechargent
-      v.fermer();
-      O.message(tx('bienvenue', { j: tx('jusqua', { d: dateLisible(d.fin) }) }));
-      feuxDArtifice('📚'); vibrer([15, 60, 15]);
-      O.afficher(true);
+      activerPass(d, false);
     }, function (e) {
       bouton.disabled = false; bouton.textContent = tx('activer');
       err.hidden = false; err.textContent = e.message; champ.focus();
-      var f = v.querySelector('.feuille'); f.classList.remove('secoue'); void f.offsetWidth; f.classList.add('secoue'); vibrer(30);
+      secouer();
     });
   });
   if (code) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
-  else (code === '' ? champ : v.querySelector('a,button,input')).focus();
+  else (code === '' ? champ : momo ? v.querySelector('#sl-tel') : v.querySelector('a,button,input')).focus();
 }
 function feuilleReglages() {
   var v = feuille('<h2 id="titre-reglages">' + esc(tx('reglages')) + '</h2>' + blocReglages(true) +
@@ -1256,6 +1390,18 @@ css.textContent = [
   '.sl-formule:nth-child(1){box-shadow:var(--relief),inset 0 3px 0 var(--vert-vif)}.sl-formule:nth-child(2){box-shadow:var(--relief),inset 0 3px 0 var(--jaune)}.sl-formule:nth-child(3){box-shadow:var(--relief),inset 0 3px 0 var(--rouge-clair)}',
   '.sl-formule b{font-size:15px}.sl-formule>span{font-size:13px;color:var(--accent);font-weight:700}.sl-formule em{font-style:normal;display:flex;gap:4px;align-items:center;font-size:12.5px;font-weight:800;margin-top:4px;color:var(--texte-2)}.sl-formule em svg{width:15px;height:15px}',
   '.sl-formule:active{transform:perspective(500px) rotateX(12deg) scale(.96)}',
+  'button.sl-formule{border:0;cursor:pointer;font:inherit}',
+  '.sl-formule[aria-pressed="true"]{box-shadow:var(--relief),0 0 0 2px var(--jaune)!important}',
+  '.sl-formule[aria-pressed="true"] em{color:var(--accent)}',
+  '.sl-momo label{display:block;font-weight:700;margin:4px 0 6px}',
+  '.sl-momo input{width:100%;min-height:52px;border-radius:16px;border:0;padding:12px 16px;font:inherit;font-size:19px;font-weight:800;letter-spacing:.06em;text-align:center;color:var(--encre);background:#fff;margin-bottom:10px}',
+  '.sl-momo-attente{padding:14px;border-radius:18px;background:var(--info-fond);box-shadow:inset 0 0 0 1px var(--filet);margin:8px 0 10px;text-align:center}',
+  '.sl-momo-msg{font-weight:700;margin:0 0 6px}',
+  '.sl-ou-wa{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--texte-2);text-decoration:none}',
+  '.sl-ou-wa svg{width:17px;height:17px;color:var(--vert-vif)}',
+  '.sl-deja-code{margin-top:8px;padding-top:8px;border-top:1px solid var(--filet)}',
+  '.sl-deja-code summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--texte-2);padding:6px 0;text-align:center;list-style:none}',
+  '.sl-deja-code summary::-webkit-details-marker{display:none}',
   '.sl-code label{display:block;font-weight:700;margin:6px 0 6px}',
   '.sl-code input{width:100%;min-height:52px;border-radius:16px;border:0;padding:12px 16px;font:inherit;font-size:20px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-align:center;color:var(--encre);background:#fff;margin-bottom:10px}',
   '.sl-erreur{color:var(--erreur);background:var(--erreur-fond);border-radius:12px;padding:8px 12px;font-size:14px}',

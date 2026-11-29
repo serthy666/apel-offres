@@ -4,8 +4,10 @@
 //   GET  ?action=reactions&livre=…&n=…&appareil=…
 //   GET  ?action=media&cle=…                    vidéo ou affiche téléversée (lecture par morceaux pour les téléphones)
 //   POST { action: "activer", code, appareil } un code de lecture donne un pass jusqu'à sa date de fin
+//   POST { action: "payer", formule, telephone, appareil } lance un paiement Mobile Money CamPay (MTN / Orange)
+//   POST { action: "verifier_paiement", ref, appareil } vérifie le paiement CamPay et active le pass dès confirmation
 //   POST { action: "reagir", livre, n, emoji, appareil }
-import { Refus, json, erreur, traiter, base, maintenant, signer, lireJeton, jetonDe, cleCode, reglages, estGerant, video, adresseMedia, FORMULES, APPAREILS_MAX, EMOJIS, APPAREIL, ID_LIVRE, CLE_MEDIA, JOUR } from "../_lecture.js";
+import { Refus, json, erreur, traiter, base, maintenant, signer, lireJeton, jetonDe, nouveauCode, cleCode, reglages, estGerant, video, adresseMedia, campayPret, campayBase, campayToken, montantFcfa, telCameroun, FORMULES, APPAREILS_MAX, EMOJIS, APPAREIL, ID_LIVRE, CLE_MEDIA, JOUR } from "../_lecture.js";
 
 export function onRequest({ request, env }) {
   return traiter(async () => {
@@ -22,6 +24,8 @@ export function onRequest({ request, env }) {
     let corps;
     try { corps = await request.json(); } catch (e) { return erreur(400, "Requête illisible."); }
     if (corps && corps.action === "activer") return activer(corps, env);
+    if (corps && corps.action === "payer") return payer(corps, env);
+    if (corps && corps.action === "verifier_paiement") return verifierPaiement(corps, env);
     if (corps && corps.action === "reagir") return reagir(corps, env);
     return erreur(400, "Action inconnue.");
   });
@@ -46,7 +50,8 @@ async function catalogue(env) {
     livres: liste,
     videos: (vids.results || []).map(video).filter(Boolean),
     tarifs: { jour: r.prix_jour || "", semaine: r.prix_semaine || "", mois: r.prix_mois || "" },
-    accueil: r.accueil || ""
+    accueil: r.accueil || "",
+    paiement: campayPret(env)
   }, 200, "public, max-age=60");
 }
 
@@ -162,4 +167,123 @@ async function reagir(corps, env) {
   if (emoji) await db.prepare("INSERT OR REPLACE INTO reactions (livre, n, appareil, emoji, t) VALUES (?, ?, ?, ?, ?)").bind(livre, n, appareil, emoji, maintenant()).run();
   else await db.prepare("DELETE FROM reactions WHERE livre = ? AND n = ? AND appareil = ?").bind(livre, n, appareil).run();
   return json(await compter(db, livre, n, appareil));
+}
+
+/* Paiement automatique Mobile Money (CamPay) → génération et activation immédiate du code de lecture */
+function refPaiement() {
+  const o = crypto.getRandomValues(new Uint8Array(8));
+  let s = "ap" + Date.now().toString(36);
+  for (const x of o) s += x.toString(16).padStart(2, "0");
+  return s.slice(0, 32);
+}
+
+async function payer(corps, env) {
+  if (!campayPret(env)) throw new Refus(503, "Le paiement Mobile Money automatique n'est pas encore activé. Commandez votre code sur WhatsApp.");
+  const db = await base(env);
+  const formule = String(corps.formule || ""), f = FORMULES[formule];
+  if (!f) throw new Refus(400, "Choisissez 24 heures, 1 semaine ou 1 mois.");
+  const appareil = String(corps.appareil || "");
+  if (!APPAREIL.test(appareil)) throw new Refus(400, "Appareil non reconnu : rechargez la page.");
+  const tel = telCameroun(corps.telephone);
+  if (!tel) throw new Refus(400, "Entrez un numéro camerounais MTN MoMo ou Orange Money (9 chiffres commençant par 6).");
+  const r = await reglages(db);
+  const montant = montantFcfa(r["prix_" + formule]);
+  if (montant < 50 || montant > 100000) throw new Refus(400, "Le tarif de cette formule n'est pas configuré pour le paiement automatique. Passez par WhatsApp.");
+  const ref = refPaiement();
+  const token = await campayToken(env);
+  const rep = await fetch(campayBase(env) + "/collect/", {
+    method: "POST",
+    headers: { "authorization": "Token " + token, "content-type": "application/json" },
+    body: JSON.stringify({
+      amount: String(montant),
+      currency: "XAF",
+      from: tel,
+      description: "APEL Editions - Salon de lecture (" + f.nom + ")",
+      external_reference: ref
+    })
+  });
+  const d = await rep.json().catch(() => ({}));
+  if (!rep.ok || !d.reference) {
+    const msg = String(d.message || d.detail || d.error || "").trim();
+    throw new Refus(502, msg ? "CamPay : " + msg : "Impossible de lancer la demande Mobile Money. Vérifiez le numéro ou passez par WhatsApp.");
+  }
+  const t = maintenant();
+  await db.prepare("INSERT INTO paiements (ref, campay_ref, formule, montant, telephone, appareil, statut, cree, maj) VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)")
+    .bind(ref, String(d.reference), formule, montant, tel, appareil, t, t).run();
+  return json({ ok: true, ref, montant, formule: f.nom, operateur: String(d.operator || ""), ussd: String(d.ussd_code || "") });
+}
+
+async function verifierPaiement(corps, env) {
+  if (!campayPret(env)) throw new Refus(503, "Le paiement Mobile Money automatique n'est pas encore activé.");
+  const db = await base(env);
+  const ref = String(corps.ref || ""), appareil = String(corps.appareil || "");
+  if (!/^[a-z0-9]{8,40}$/.test(ref) || !APPAREIL.test(appareil)) throw new Refus(400, "Référence de paiement invalide.");
+  const row = await db.prepare("SELECT * FROM paiements WHERE ref = ? AND appareil = ?").bind(ref, appareil).first();
+  if (!row) throw new Refus(404, "Paiement introuvable.");
+  const f = FORMULES[row.formule] || FORMULES.jour;
+
+  // Déjà confirmé : renvoyer le même pass (idempotent en cas de double vérification ou reconnexion).
+  if (row.statut === "SUCCESSFUL" && row.code) {
+    const c = await db.prepare("SELECT fin FROM codes WHERE code = ?").bind(row.code).first();
+    const fin = (c && c.fin) || (maintenant() + Math.round(f.jours * JOUR));
+    const jeton = await signer({ s: "lecteur", c: row.code, a: appareil, f: fin }, env);
+    return json({ statut: "SUCCESSFUL", jeton, fin, code: row.affiche || row.code, type: row.formule, formule: f.nom });
+  }
+  if (row.statut === "FAILED") {
+    return json({ statut: "FAILED", erreur: "Le paiement n'a pas abouti ou a été annulé." });
+  }
+
+  const token = await campayToken(env);
+  const rep = await fetch(campayBase(env) + "/transaction/" + encodeURIComponent(row.campay_ref) + "/", {
+    headers: { "authorization": "Token " + token, "content-type": "application/json" }
+  });
+  const d = await rep.json().catch(() => ({}));
+  if (!rep.ok) return json({ statut: "PENDING" });
+
+  const st = String(d.status || "").toUpperCase();
+  const t = maintenant();
+  if (st === "FAILED") {
+    await db.prepare("UPDATE paiements SET statut = 'FAILED', maj = ? WHERE ref = ? AND statut = 'PENDING'").bind(t, ref).run();
+    return json({ statut: "FAILED", erreur: String(d.reason || d.message || "Le paiement a été refusé ou annulé.") });
+  }
+  if (st !== "SUCCESSFUL") return json({ statut: "PENDING" });
+
+  // Vérification du montant encaissé si CamPay le renvoie.
+  const recu = d.amount != null ? montantFcfa(d.amount) : row.montant;
+  if (recu && recu < row.montant) {
+    await db.prepare("UPDATE paiements SET statut = 'FAILED', maj = ? WHERE ref = ?").bind(t, ref).run();
+    return json({ statut: "FAILED", erreur: "Montant reçu insuffisant. Contactez-nous sur WhatsApp avec la référence " + ref + "." });
+  }
+
+  // Verrou atomique pour ne jamais émettre deux codes si deux appels arrivent en même temps.
+  const claim = await db.prepare("UPDATE paiements SET statut = 'PROCESSING', maj = ? WHERE ref = ? AND statut = 'PENDING'").bind(t, ref).run();
+  if (!claim.meta || !claim.meta.changes) {
+    const maj = await db.prepare("SELECT * FROM paiements WHERE ref = ?").bind(ref).first();
+    if (maj && maj.statut === "SUCCESSFUL" && maj.code) {
+      const c = await db.prepare("SELECT fin FROM codes WHERE code = ?").bind(maj.code).first();
+      const fin = (c && c.fin) || (t + Math.round(f.jours * JOUR));
+      const jeton = await signer({ s: "lecteur", c: maj.code, a: appareil, f: fin }, env);
+      return json({ statut: "SUCCESSFUL", jeton, fin, code: maj.affiche || maj.code, type: row.formule, formule: f.nom });
+    }
+    return json({ statut: "PENDING" });
+  }
+
+  let affiche = nouveauCode(), essais = 0;
+  while (await db.prepare("SELECT code FROM codes WHERE code = ?").bind(cleCode(affiche)).first()) {
+    affiche = nouveauCode();
+    if (++essais > 5) throw new Refus(500, "Erreur lors de la création du code. Contactez-nous sur WhatsApp.");
+  }
+  const code = cleCode(affiche);
+  const fin = t + Math.round(f.jours * JOUR);
+  const note = "CamPay " + (row.telephone || "") + " (" + row.montant + " FCFA)";
+  await db.batch([
+    db.prepare("INSERT INTO codes (code, affiche, type, jours, max, utilises, debut, fin, note, cree, par) VALUES (?, ?, ?, ?, 1, 1, ?, ?, ?, ?, 'campay')")
+      .bind(code, affiche, row.formule, f.jours, t, fin, note, t),
+    db.prepare("INSERT INTO activations (code, appareil, debut, fin) VALUES (?, ?, ?, ?)")
+      .bind(code, appareil, t, fin),
+    db.prepare("UPDATE paiements SET statut = 'SUCCESSFUL', code = ?, affiche = ?, maj = ? WHERE ref = ?")
+      .bind(code, affiche, t, ref)
+  ]);
+  const jeton = await signer({ s: "lecteur", c: code, a: appareil, f: fin }, env);
+  return json({ statut: "SUCCESSFUL", jeton, fin, code: affiche, type: row.formule, formule: f.nom });
 }

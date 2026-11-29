@@ -12,6 +12,10 @@
 //   GOOGLE_API_KEY    facultatif, clé d'API Google (bouton « Google Drive » de l'Espace gérant)
 //   GOOGLE_PROJET     facultatif, numéro du projet Google Cloud (même bouton)
 //   GOOGLE_TTS_KEY    facultatif, clé d'API Google limitée à « Cloud Text-to-Speech » (voix IA des chapitres, secret)
+//   CAMPAY_TOKEN      facultatif, jeton permanent CamPay (paiement automatique MTN MoMo / Orange Money des passes, secret)
+//   CAMPAY_USERNAME   facultatif, identifiant d'application CamPay (alternative à CAMPAY_TOKEN, secret)
+//   CAMPAY_PASSWORD   facultatif, mot de passe d'application CamPay (avec CAMPAY_USERNAME, secret)
+//   CAMPAY_ENV        facultatif, « demo » pour tester sur demo.campay.net (production par défaut)
 // Liaisons (Settings > Bindings) : base D1 nommée « DB » ; facultatif, stockage R2 nommé « MEDIAS »
 // pour téléverser des vidéos depuis le téléphone (sans lui, les vidéos se mettent par lien YouTube, TikTok…).
 
@@ -38,7 +42,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS reglages (cle TEXT PRIMARY KEY, valeur TEXT)",
   // Lecture audio d'un chapitre (voix IA Google) : fichier MP3 du stockage R2, durée, et instant (en secondes)
   // où commence chaque paragraphe, pour surligner le paragraphe lu.
-  "CREATE TABLE IF NOT EXISTS audios (livre TEXT NOT NULL, n INTEGER NOT NULL, cle TEXT NOT NULL, voix TEXT, duree REAL, reperes TEXT, maj INTEGER, PRIMARY KEY (livre, n))"
+  "CREATE TABLE IF NOT EXISTS audios (livre TEXT NOT NULL, n INTEGER NOT NULL, cle TEXT NOT NULL, voix TEXT, duree REAL, reperes TEXT, maj INTEGER, PRIMARY KEY (livre, n))",
+  // Paiements Mobile Money (CamPay) pour les passes de lecture : chaque transaction réussie génère et active un code.
+  "CREATE TABLE IF NOT EXISTS paiements (ref TEXT PRIMARY KEY, campay_ref TEXT, formule TEXT NOT NULL, montant INTEGER NOT NULL, telephone TEXT, appareil TEXT NOT NULL, statut TEXT NOT NULL, code TEXT, affiche TEXT, cree INTEGER, maj INTEGER)"
 ];
 const schemaPret = new WeakSet();
 
@@ -109,6 +115,34 @@ export function cleCode(v) { return String(v || "").normalize("NFD").replace(/[�
 export function txt(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
 export function texteLong(v, max) { return String(v == null ? "" : v).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max); }
 export function entier(v, min, max) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min; }
+
+/* Paiement Mobile Money via CamPay (MTN MoMo & Orange Money, Cameroun) */
+export function campayPret(env) { return !!(env && (env.CAMPAY_TOKEN || (env.CAMPAY_USERNAME && env.CAMPAY_PASSWORD))); }
+export function campayBase(env) {
+  if (env && env.CAMPAY_URL) return String(env.CAMPAY_URL).replace(/\/+$/, "");
+  return String(env && env.CAMPAY_ENV || "").trim().toLowerCase() === "demo" ? "https://demo.campay.net/api" : "https://www.campay.net/api";
+}
+export async function campayToken(env) {
+  if (env && env.CAMPAY_TOKEN) return String(env.CAMPAY_TOKEN).trim();
+  const r = await fetch(campayBase(env) + "/token/", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ username: String(env.CAMPAY_USERNAME || ""), password: String(env.CAMPAY_PASSWORD || "") })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.token) throw new Refus(502, "Service Mobile Money momentanément indisponible. Réessayez ou passez par WhatsApp.");
+  return d.token;
+}
+export function montantFcfa(v) {
+  const n = parseInt(String(v == null ? "" : v).replace(/[^\d]/g, ""), 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+export function telCameroun(v) {
+  let d = String(v == null ? "" : v).replace(/[^\d]/g, "");
+  if (d.startsWith("00237")) d = d.slice(2);
+  if (d.length === 9 && d.startsWith("6")) d = "237" + d;
+  return /^2376\d{8}$/.test(d) ? d : "";
+}
 
 export async function reglages(db) {
   const r = await db.prepare("SELECT cle, valeur FROM reglages").all();

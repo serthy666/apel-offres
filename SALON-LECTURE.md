@@ -24,6 +24,7 @@ Les textes et les codes sont rangés dans une base **Cloudflare D1**, jamais dan
 | `ADMINISTRATEURS` | facultatif : adresses de secours toujours administratrices, séparées par des virgules (utile si l'on perd l'accès au compte propriétaire) | Texte |
 | `GOOGLE_TTS_KEY` | facultatif : voix IA des chapitres (voir plus bas) | **Secret** |
 | `GOOGLE_API_KEY` et `GOOGLE_PROJET` | facultatifs : bouton « Google Drive » de l'Espace gérant (voir plus bas) | Texte |
+| `CAMPAY_TOKEN` | facultatif : jeton permanent CamPay (paiement automatique MTN MoMo / Orange Money des passes de lecture ; alternative : `CAMPAY_USERNAME` + `CAMPAY_PASSWORD`, et `CAMPAY_ENV=demo` pour le mode test) | **Secret** |
 
    Facultatif, pour envoyer des vidéos depuis le téléphone : Cloudflare > **R2** > Create bucket `apel-videos`, puis projet apel-offres > Settings > **Bindings** > Add > R2 bucket, Variable name **`MEDIAS`**. Sans lui, les vidéos s'ajoutent par lien (YouTube, TikTok…). La formule gratuite de R2 garde 10 Go, soit environ 300 vidéos de 2 minutes.
 
